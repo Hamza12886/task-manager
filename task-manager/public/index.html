@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مدير المهام | Task Manager</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="toast" class="toast" hidden></div>
+
+  <header class="app-header">
+    <div class="app-header__inner">
+      <h1>📋 مدير المهام</h1>
+      <button id="themeToggle" class="btn btn--ghost" title="تبديل الوضع الداكن/الفاتح">🌙</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- لوحة الإحصائيات -->
+    <section class="stats" aria-label="لوحة الإحصائيات">
+      <div class="stat-card">
+        <span class="stat-card__value" id="statTotal">0</span>
+        <span class="stat-card__label">إجمالي المهام</span>
+      </div>
+      <div class="stat-card stat-card--done">
+        <span class="stat-card__value" id="statCompleted">0</span>
+        <span class="stat-card__label">مكتملة</span>
+      </div>
+      <div class="stat-card stat-card--progress">
+        <span class="stat-card__value" id="statInProgress">0</span>
+        <span class="stat-card__label">قيد التنفيذ</span>
+      </div>
+      <div class="stat-card stat-card--overdue">
+        <span class="stat-card__value" id="statOverdue">0</span>
+        <span class="stat-card__label">متأخرة</span>
+      </div>
+    </section>
+
+    <!-- شريط الأدوات: بحث + تصفية + إضافة -->
+    <section class="toolbar">
+      <input
+        type="search"
+        id="searchInput"
+        class="input"
+        placeholder="🔍 ابحث عن مهمة بالعنوان..."
+      />
+
+      <select id="filterStatus" class="input">
+        <option value="">كل الحالات</option>
+        <option value="new">جديدة</option>
+        <option value="in_progress">قيد التنفيذ</option>
+        <option value="completed">مكتملة</option>
+      </select>
+
+      <select id="filterPriority" class="input">
+        <option value="">كل الأولويات</option>
+        <option value="high">مرتفعة</option>
+        <option value="medium">متوسطة</option>
+        <option value="low">منخفضة</option>
+      </select>
+
+      <select id="sortBy" class="input">
+        <option value="created_at">الأحدث أولاً</option>
+        <option value="due_date">حسب تاريخ الاستحقاق</option>
+        <option value="priority">حسب الأولوية</option>
+      </select>
+
+      <button id="addTaskBtn" class="btn btn--primary">+ مهمة جديدة</button>
+    </section>
+
+    <!-- قائمة المهام -->
+    <section id="taskList" class="task-list" aria-live="polite">
+      <!-- المهام تُضاف هنا ديناميكياً عبر JS -->
+    </section>
+
+    <p id="emptyState" class="empty-state" hidden>لا توجد مهام مطابقة. أضف مهمة جديدة للبدء 🚀</p>
+  </main>
+
+  <!-- نافذة إضافة/تعديل مهمة -->
+  <div id="taskModal" class="modal" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h2 id="modalTitle">مهمة جديدة</h2>
+      <form id="taskForm" novalidate>
+        <input type="hidden" id="taskId" />
+
+        <label class="field">
+          <span>العنوان *</span>
+          <input type="text" id="taskTitle" class="input" maxlength="200" required />
+          <small class="field__error" id="errTitle"></small>
+        </label>
+
+        <label class="field">
+          <span>الوصف</span>
+          <textarea id="taskDescription" class="input" rows="3" maxlength="2000"></textarea>
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>تاريخ الاستحقاق</span>
+            <input type="date" id="taskDueDate" class="input" />
+          </label>
+
+          <label class="field">
+            <span>الأولوية *</span>
+            <select id="taskPriority" class="input" required>
+              <option value="low">منخفضة</option>
+              <option value="medium" selected>متوسطة</option>
+              <option value="high">مرتفعة</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>الحالة *</span>
+            <select id="taskStatus" class="input" required>
+              <option value="new">جديدة</option>
+              <option value="in_progress">قيد التنفيذ</option>
+              <option value="completed">مكتملة</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="modal__actions">
+          <button type="button" class="btn btn--ghost" data-close>إلغاء</button>
+          <button type="submit" class="btn btn--primary">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تأكيد الحذف -->
+  <div id="confirmModal" class="modal" hidden>
+    <div class="modal__backdrop" data-close-confirm></div>
+    <div class="modal__box modal__box--small" role="alertdialog" aria-modal="true">
+      <h2>تأكيد الحذف</h2>
+      <p>هل أنت متأكد من حذف هذه المهمة؟ لا يمكن التراجع عن هذا الإجراء.</p>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--ghost" data-close-confirm>إلغاء</button>
+        <button type="button" id="confirmDeleteBtn" class="btn btn--danger">حذف</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
